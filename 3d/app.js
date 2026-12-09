@@ -1,18 +1,34 @@
 import { initRoboticsShowcase } from "./robotics.js";
 
 const missions = {
+  robotics: {
+    title: "Intelligence in Motion",
+    category: "Quadruped robotics / Autonomous systems",
+    status: "MuJoCo research",
+    model: "Unitree Go2 quadruped",
+    description:
+      "Two Unitree Go2 simulation projects explore how a quadruped decides what to do next, from checking whether it can land a jump to choosing a movement from depth-camera frames.",
+    features: [
+      "Safe Robotics Control combines learned jump proposals with geometric safety checks.",
+      "Spiking Neural Network pairs a depth encoder with specialized networks for local navigation.",
+    ],
+    tags: ["Unitree Go2", "MuJoCo", "Safe control", "CNN + SNN"],
+    actions: [
+      { label: "Explore the robotics research", url: "#robotics-showcase" },
+      { label: "Discuss the project", url: "#contact" },
+    ],
+  },
   gradpath: {
-    number: "01",
     title: "GradPath",
     category: "Research discovery / Collaboration",
-    status: "In development",
+    status: "Completed",
     model: "Connection network",
     description:
-      "We are building GradPath, a research discovery and collaboration prototype for the UNM/CNM App Contest. A place for students to find a direction, develop an idea, and connect with researchers.",
+      "A research discovery and collaboration app built for the UNM/CNM App Contest. Students can find a research direction, develop an idea, and discover researchers.",
     features: [
       "Explore research ideas and real papers through OpenAlex.",
       "Discover researchers and potential student collaborators.",
-      "Try browser-based research requests and conversations.",
+      "Try research requests and student-faculty conversations in the browser demo.",
     ],
     tags: ["OpenAlex", "Research planning", "Student + faculty"],
     actions: [
@@ -20,49 +36,7 @@ const missions = {
       { label: "View source", url: "https://github.com/Kritim-123/gradpath" },
     ],
   },
-  bvi: {
-    number: "02",
-    title: "BVI Navigation Belt",
-    category: "Accessibility / Embedded systems",
-    status: "Prototype",
-    model: "Haptic sensing loop",
-    description:
-      "A wearable obstacle-detection belt for blind and visually impaired people. It turns a signal from the environment into directional feedback that can be felt, rather than seen.",
-    features: [
-      "Three Time-of-Flight sensors detect left, center, and right obstacles.",
-      "Arduino logic maps distance to six vibration motors.",
-      "Future work focuses on integration, comfort, and formal evaluation.",
-    ],
-    tags: ["Arduino", "Time-of-Flight", "Haptics", "Assistive design"],
-    actions: [
-      { label: "Explore case study", dialog: true },
-      { label: "Discuss the project", url: "#contact" },
-    ],
-  },
-  dogbridge: {
-    number: "03",
-    title: "DogBridge",
-    category: "Speculative intelligence / Audio",
-    status: "MVP",
-    model: "Audio to context",
-    description:
-      "A human-animal communication prototype exploring intent estimation from dog audio, owner context, and feedback. An experiment in patterns and interpretation, with honest limits on what audio can tell us.",
-    features: [
-      "Connect audio signals with context from an owner.",
-      "Use labels and feedback to investigate patterns.",
-      "Explore intent estimation without claiming literal translation.",
-    ],
-    tags: ["Audio", "AI", "Owner feedback", "Intent estimation"],
-    actions: [
-      {
-        label: "Explore the source",
-        url: "https://github.com/Kritim-123/Human-Animal-Communication",
-      },
-      { label: "Discuss the project", url: "#contact" },
-    ],
-  },
   triage: {
-    number: "04",
     title: "Support Triage",
     category: "AI agents / Workflow automation",
     status: "Prototype",
@@ -83,21 +57,42 @@ const missions = {
       { label: "Discuss the project", url: "#contact" },
     ],
   },
-  robotics: {
-    number: "05",
-    title: "Intelligence in Motion",
-    category: "Quadruped robotics / Autonomous systems",
-    status: "MuJoCo research",
-    model: "Unitree Go2 quadruped",
+  bvi: {
+    title: "BVI Navigation Belt",
+    category: "Accessibility / Embedded systems",
+    status: "Prototype",
+    model: "Haptic sensing loop",
     description:
-      "Two Unitree Go2 simulation projects explore how a quadruped decides what to do next, from checking whether it can land a jump to choosing a movement from depth-camera frames.",
+      "A wearable obstacle-detection belt for blind and visually impaired people. It turns a signal from the environment into directional feedback that can be felt, rather than seen.",
     features: [
-      "Safe Robotics Control combines learned jump proposals with geometric safety checks.",
-      "Spiking Neural Network pairs a depth encoder with specialized networks for local navigation.",
+      "Three Time-of-Flight sensors detect left, center, and right obstacles.",
+      "Arduino logic maps distance to six vibration motors.",
+      "Future work focuses on integration, comfort, and formal evaluation.",
     ],
-    tags: ["Unitree Go2", "MuJoCo", "Safe control", "CNN + SNN"],
+    tags: ["Arduino", "Time-of-Flight", "Haptics", "Assistive design"],
     actions: [
-      { label: "Explore the robotics research", url: "#robotics-showcase" },
+      { label: "Explore case study", dialog: true },
+      { label: "Discuss the project", url: "#contact" },
+    ],
+  },
+  dogbridge: {
+    title: "DogBridge",
+    category: "Speculative intelligence / Audio",
+    status: "MVP",
+    model: "Audio to context",
+    description:
+      "A human-animal communication prototype exploring intent estimation from dog audio, owner context, and feedback. An experiment in patterns and interpretation, with honest limits on what audio can tell us.",
+    features: [
+      "Connect audio signals with context from an owner.",
+      "Use labels and feedback to investigate patterns.",
+      "Explore intent estimation without claiming literal translation.",
+    ],
+    tags: ["Audio", "AI", "Owner feedback", "Intent estimation"],
+    actions: [
+      {
+        label: "Explore the source",
+        url: "https://github.com/Kritim-123/Human-Animal-Communication",
+      },
       { label: "Discuss the project", url: "#contact" },
     ],
   },
@@ -105,8 +100,9 @@ const missions = {
 
 const $ = (selector) => document.querySelector(selector);
 const tabs = [...document.querySelectorAll("[data-mission]")];
+let currentMission = tabs[0].dataset.mission;
 const roboticsShowcase = $("#robotics-showcase");
-roboticsShowcase.hidden = true;
+roboticsShowcase.hidden = currentMission !== "robotics";
 initRoboticsShowcase(roboticsShowcase);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let storedMotion = null;
@@ -116,7 +112,6 @@ try {
   /* Preferences are optional. */
 }
 let paused = reducedMotion.matches || storedMotion === "paused";
-let currentMission = "gradpath";
 let heroScene, projectScene;
 const dialog = $("#mission-dialog");
 let dialogTrigger;
@@ -153,7 +148,6 @@ function chooseMission(id, focus = false) {
   $("#mission-panel").setAttribute("aria-labelledby", `tab-${id}`);
   for (const field of ["title", "category", "status", "description"])
     $(`#mission-${field}`).textContent = mission[field];
-  $("#model-number").textContent = mission.number;
   $("#model-name").textContent = mission.model;
   $("#project-scene").setAttribute(
     "aria-label",
