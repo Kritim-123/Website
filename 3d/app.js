@@ -303,7 +303,7 @@ function fallback(surface) {
     $(".scene-hint").textContent = "Static view · explore the lab below";
   else $(".model-caption").lastElementChild.textContent = "Static view";
 }
-import("./scene.js")
+import("./scene.js?v=go2-1")
   .then(({ createScene }) => {
     try {
       heroScene = createScene($("#hero-scene"), "core", paused);
