@@ -251,6 +251,204 @@
               >
             </div>
           </div>
+          <section
+            class="robotics-showcase"
+            id="robotics-showcase"
+            aria-label="Unitree Go2 research showcase"
+          >
+            <div
+              class="robotics-tabs"
+              role="tablist"
+              aria-label="Go2 projects"
+              hidden
+            >
+              <button
+                type="button"
+                role="tab"
+                id="tab-safe-control"
+                aria-controls="safe-control"
+                aria-selected="true"
+              >
+                Safe Control
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-cnn-snn"
+                aria-controls="cnn-snn"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                CNN + SNN
+              </button>
+            </div>
+            <article
+              id="safe-control"
+              role="tabpanel"
+              aria-labelledby="tab-safe-control"
+              tabindex="0"
+            >
+              <h4>Safe Robotics Control</h4>
+              <p>
+                A spiking network proposes low-bar jumps. A geometric guard
+                checks the landing corridor before the controller can act.
+                The V5 repair corrected how the guard handles thin bars and
+                retained the learned model without retraining.
+              </p>
+              <h5>System architecture</h5>
+              <ol class="robotics-flow">
+                <li>
+                  <details name="safe-control-flow" open>
+                    <summary>Simulator state</summary>
+                    <p>
+                      MuJoCo provides robot state, obstacle geometry, and goal
+                      information to the controller.
+                    </p>
+                  </details>
+                </li>
+                <li>
+                  <details name="safe-control-flow">
+                    <summary>Learned proposal</summary>
+                    <p>
+                      A jump requires two fresh proposals from the spiking
+                      network and eligible launch conditions.
+                    </p>
+                  </details>
+                </li>
+                <li>
+                  <details name="safe-control-flow">
+                    <summary>Landing guard</summary>
+                    <p>
+                      Shape-aware clearance checks account for the bar’s
+                      orientation. A blocked landing corridor vetoes the jump.
+                    </p>
+                  </details>
+                </li>
+                <li>
+                  <details name="safe-control-flow">
+                    <summary>Jump and land</summary>
+                    <p>
+                      The controller executes the jump profile. Every foot and
+                      the robot’s collision geometry must clear the bar,
+                      followed by a stable landing before the next jump.
+                    </p>
+                  </details>
+                </li>
+              </ol>
+              <h5>Verified simulation results</h5>
+              <dl class="robotics-results">
+                <div><dt>Traversable courses completed</dt><dd>23/23</dd></div>
+                <div><dt>Jumps verified on traversable courses</dt><dd>69/69</dd></div>
+                <div><dt>Unsuitable cases correctly vetoed</dt><dd>3/3</dd></div>
+                <div><dt>Contacts or falls across 26 runs</dt><dd>0</dd></div>
+                <div><dt>Software tests passed</dt><dd>221</dd></div>
+                <div><dt>Source and model audit checks passed</dt><dd>362</dd></div>
+                <div><dt>Jump-head packet replays audited</dt><dd>17,624</dd></div>
+                <div><dt>V3 packet replays audited</dt><dd>17,624</dd></div>
+              </dl>
+              <p>
+                The 23 successful courses included 12 newly generated
+                close-spacing courses, nine wider regressions, and the two
+                repaired courses.
+              </p>
+              <h5>Research limitations</h5>
+              <p>
+                Validation covered flat ground and static, aligned low bars.
+                The controller used simulator geometry and state directly.
+                Camera-based control, other terrain and obstacle configurations,
+                and physical robot performance remain unverified by this assessment.
+              </p>
+              <div class="actions">
+                <a
+                  class="button primary"
+                  href="https://github.com/Kritim-123/Safe_robotics_control/blob/master/docs/agents/v5_close_validation.md"
+                  >Read the V5 validation report <span aria-hidden="true">↗</span></a
+                ><a
+                  class="text-link"
+                  href="https://github.com/Kritim-123/Safe_robotics_control"
+                  >View Safe Control source <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </article>
+            <article
+              id="cnn-snn"
+              role="tabpanel"
+              aria-labelledby="tab-cnn-snn"
+              tabindex="0"
+            >
+              <h4>Spiking Neural Network</h4>
+              <p>
+                A Go2 navigation prototype uses depth frames and a waypoint to
+                choose a local movement. The waypoint selector learns from
+                labeled clips while the vision encoder and spiking experts stay frozen.
+              </p>
+              <h5>System architecture</h5>
+              <ol class="robotics-flow">
+                <li>
+                  <details name="cnn-snn-flow" open>
+                    <summary>Front depth camera</summary>
+                    <p>
+                      The simulated Go2 captures a rolling sequence of eight
+                      frames from its front depth camera.
+                    </p>
+                  </details>
+                </li>
+                <li>
+                  <details name="cnn-snn-flow">
+                    <summary>CNN encoder</summary>
+                    <p>
+                      The depth frames are preprocessed, then a convolutional
+                      encoder extracts features for the spiking networks.
+                    </p>
+                  </details>
+                </li>
+                <li>
+                  <details name="cnn-snn-flow">
+                    <summary>Spiking experts</summary>
+                    <p>
+                      Three specialized networks process the sequence for
+                      forward, left-turn, and right-turn behavior. Their spike
+                      rates feed the selector.
+                    </p>
+                  </details>
+                </li>
+                <li>
+                  <details name="cnn-snn-flow">
+                    <summary>Waypoint selector</summary>
+                    <p>
+                      The selector combines spike rates with the goal’s relative
+                      bearing and distance. It scores forward, left, right, and
+                      stop, then applies the highest-scoring action in the viewer.
+                    </p>
+                  </details>
+                </li>
+              </ol>
+              <h5>Implemented in simulation</h5>
+              <dl class="robotics-results">
+                <div><dt>Depth frames per decision window</dt><dd>8</dd></div>
+                <div><dt>Specialized spiking networks</dt><dd>3</dd></div>
+                <div><dt>Waypoint arrival radius</dt><dd>25 cm</dd></div>
+              </dl>
+              <h5>Research limitations</h5>
+              <p>
+                The selector makes local decisions and can get stuck on
+                unfamiliar routes. Goal features use the simulated robot pose,
+                and the viewer applies pose updates. Navigation success rates
+                and hardware performance remain unverified.
+              </p>
+              <div class="actions">
+                <a
+                  class="button primary"
+                  href="https://github.com/Kritim-123/Spiking-Neural-Network"
+                  >View CNN + SNN source <span aria-hidden="true">↗</span></a
+                ><a
+                  class="text-link"
+                  href="https://github.com/Kritim-123/Spiking-Neural-Network/blob/master/go2_dual_view/policy_viewer.py"
+                  >Inspect the policy viewer <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </article>
+          </section>
         </div>
         <p class="section-footnote">
           Five experiments in one continuous loop: sense the world, reason about
@@ -258,8 +456,9 @@
         </p>
         <noscript
           ><p class="notice">
-            Interactive models require JavaScript. All project descriptions are
-            available in the <a href="/classic/missions/">classic mission archive</a>.
+            Interactive models and mission switching require JavaScript.
+            Earlier projects are available in the
+            <a href="/classic/missions/">classic mission archive</a>.
           </p></noscript
         >
       </section>

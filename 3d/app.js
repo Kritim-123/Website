@@ -1,3 +1,5 @@
+import { initRoboticsShowcase } from "./robotics.js";
+
 const missions = {
   gradpath: {
     number: "01",
@@ -83,23 +85,19 @@ const missions = {
   },
   robotics: {
     number: "05",
-    title: "Autonomous Systems",
-    category: "Robotics / Physical AI",
-    status: "Experiments",
-    model: "Sense / plan / act",
+    title: "Intelligence in Motion",
+    category: "Quadruped robotics / Autonomous systems",
+    status: "MuJoCo research",
+    model: "Articulated robotics concept",
     description:
-      "Smart-vacuum and robotics experiments that connect software to the physical world. Part of a longer-term direction toward sensor-driven machines, humanoid robotics, and autonomous systems.",
+      "Two Unitree Go2 simulation projects explore how a quadruped decides what to do next, from checking whether it can land a jump to choosing a movement from depth-camera frames.",
     features: [
-      "Explore sensing and interaction with physical environments.",
-      "Build foundations for autonomous behavior.",
-      "Investigate the path toward physical AI and space robotics.",
+      "Safe Robotics Control combines learned jump proposals with geometric safety checks.",
+      "Spiking Neural Network pairs a depth encoder with specialized networks for local navigation.",
     ],
-    tags: ["Robotics", "Autonomy", "Arduino", "Physical AI"],
+    tags: ["Unitree Go2", "MuJoCo", "Safe control", "CNN + SNN"],
     actions: [
-      {
-        label: "Smart vacuum source",
-        url: "https://github.com/Kritim-123/smart-vacccum-cleaner",
-      },
+      { label: "Explore the robotics research", url: "#robotics-showcase" },
       { label: "Discuss the project", url: "#contact" },
     ],
   },
@@ -107,6 +105,9 @@ const missions = {
 
 const $ = (selector) => document.querySelector(selector);
 const tabs = [...document.querySelectorAll("[data-mission]")];
+const roboticsShowcase = $("#robotics-showcase");
+roboticsShowcase.hidden = true;
+initRoboticsShowcase(roboticsShowcase);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let storedMotion = null;
 try {
@@ -142,6 +143,7 @@ function chooseMission(id, focus = false) {
   const mission = missions[id];
   if (!mission) return;
   currentMission = id;
+  roboticsShowcase.hidden = id !== "robotics";
   tabs.forEach((tab) => {
     const selected = tab.dataset.mission === id;
     tab.setAttribute("aria-selected", String(selected));
@@ -215,6 +217,14 @@ tabs.forEach((tab, index) => {
   });
 });
 
+function openRoboticsFromHash() {
+  if (location.hash !== "#robotics-showcase" || currentMission === "robotics")
+    return;
+  chooseMission("robotics");
+  roboticsShowcase.scrollIntoView();
+}
+addEventListener("hashchange", openRoboticsFromHash);
+
 const menu = $(".menu-toggle");
 const navigation = $("#navigation");
 function closeMenu(restoreFocus = false) {
@@ -284,6 +294,7 @@ $("#reset-scene").addEventListener("click", () => {
   projectScene?.reset();
 });
 applyMotion();
+openRoboticsFromHash();
 
 function fallback(surface) {
   surface.classList.add("scene-unavailable");
