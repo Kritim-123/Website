@@ -88,7 +88,7 @@ const missions = {
     title: "Intelligence in Motion",
     category: "Quadruped robotics / Autonomous systems",
     status: "MuJoCo research",
-    model: "Articulated robotics concept",
+    model: "Unitree Go2 quadruped",
     description:
       "Two Unitree Go2 simulation projects explore how a quadruped decides what to do next, from checking whether it can land a jump to choosing a movement from depth-camera frames.",
     features: [

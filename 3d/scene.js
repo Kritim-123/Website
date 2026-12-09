@@ -294,43 +294,130 @@ function triage() {
 }
 function robotics() {
   const group = new THREE.Group();
-  mesh(
-    new THREE.CylinderGeometry(0.8, 0.95, 0.22, 48),
-    material(0x263d33),
-    group,
-    [0, -1.2, 0],
+  const shell = material(0x8fb8a6, { metalness: 0.6 });
+  const frame = material(0x294038, { roughness: 0.52 });
+  const metal = material(0x5a8070);
+  const rubber = material(0x17241f, { metalness: 0.1, roughness: 0.75 });
+  const lens = material(0x377c6d, { roughness: 0.18 });
+  const signal = material(mint, { emissive: 0x83ffbf, emissiveIntensity: 0.45 });
+  const fastener = material(copper);
+
+  // The Go2 faces +X. Beveled side profiles give the body and links rounded edges.
+  function profile(points, depth, bevel) {
+    const outline = new THREE.Shape(
+      points.map(([x, y]) => new THREE.Vector2(x, y)),
+    );
+    return new THREE.ExtrudeGeometry(outline, {
+      depth,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 2,
+    }).translate(0, 0, -depth / 2);
+  }
+
+  const chassis = profile(
+    [
+      [-1.15, 0.14],
+      [-1.12, 0.39],
+      [-0.87, 0.47],
+      [0.77, 0.47],
+      [1.11, 0.39],
+      [1.24, 0.26],
+      [1.13, 0.13],
+      [-0.93, 0.11],
+    ],
+    0.69,
+    0.055,
   );
-  ring(group, 0.86, 0.018, mint, [Math.PI / 2, 0, 0]).position.y = -1.13;
-  const joints = [
-    [0, -0.95, 0],
-    [-0.35, 0.1, 0],
-    [0.65, 0.8, 0],
-    [1.05, 0.35, 0],
-  ];
-  joints.forEach((p, i) => {
-    dot(group, p, i === 3 ? 0.15 : 0.21, i === 1 ? copper : 0xa7c6b4);
-    if (i) link(group, joints[i - 1], p, 0x668f77, 0.14);
-    if (i < 3) {
-      const cap = mesh(
-        new THREE.CylinderGeometry(0.16, 0.16, 0.42, 32),
-        material(0x203b2b),
-        group,
-        p,
-      );
-      cap.rotation.x = Math.PI / 2;
+  mesh(chassis, shell, group);
+  mesh(new THREE.BoxGeometry(1.95, 0.16, 0.64), frame, group, [-0.06, 0.08, 0]);
+  mesh(new THREE.BoxGeometry(1.24, 0.034, 0.43), metal, group, [-0.13, 0.525, 0]);
+
+  // The front camera sits above the under-nose LiDAR housing.
+  const camera = new THREE.CylinderGeometry(0.087, 0.087, 0.08, 24).rotateZ(
+    -Math.PI / 2,
+  );
+  mesh(camera, rubber, group, [1.27, 0.26, 0]);
+  const cameraGlass = new THREE.SphereGeometry(0.056, 16, 12).scale(0.48, 1, 1);
+  mesh(cameraGlass, lens, group, [1.31, 0.26, 0]);
+  mesh(new THREE.CylinderGeometry(0.145, 0.16, 0.12, 24), frame, group, [
+    1.07, 0.045, 0,
+  ]);
+  mesh(new THREE.SphereGeometry(0.135, 20, 12).scale(1, 0.55, 1), lens, group, [
+    1.08, -0.028, 0,
+  ]);
+  const headlight = new THREE.BoxGeometry(0.025, 0.036, 0.105);
+  const vent = new THREE.BoxGeometry(0.048, 0.065, 0.025);
+
+  const hip = new THREE.CylinderGeometry(0.206, 0.206, 0.22, 28).rotateX(
+    Math.PI / 2,
+  );
+  const hipCover = new THREE.CylinderGeometry(0.15, 0.163, 0.05, 24).rotateX(
+    Math.PI / 2,
+  );
+  const jointCap = new THREE.CylinderGeometry(0.043, 0.043, 0.025, 16).rotateX(
+    Math.PI / 2,
+  );
+  const thigh = profile(
+    [
+      [-0.12, 0.04],
+      [0.095, 0.025],
+      [0.1, -0.15],
+      [-0.19, -0.57],
+      [-0.36, -0.59],
+      [-0.39, -0.47],
+      [-0.17, -0.13],
+    ],
+    0.15,
+    0.037,
+  );
+  const knee = new THREE.CylinderGeometry(0.105, 0.105, 0.19, 24).rotateX(
+    Math.PI / 2,
+  );
+  const shin = profile(
+    [
+      [-0.065, 0.02],
+      [0.071, 0.03],
+      [0.14, -0.18],
+      [0.365, -0.61],
+      [0.32, -0.67],
+      [0.25, -0.65],
+      [0.035, -0.27],
+    ],
+    0.095,
+    0.023,
+  );
+  const foot = new THREE.SphereGeometry(0.105, 18, 12).scale(1.09, 0.81, 1);
+
+  for (const side of [-1, 1]) {
+    mesh(headlight, signal, group, [1.24, 0.254, side * 0.18]);
+    for (const x of [-0.28, -0.17, -0.06, 0.05]) {
+      mesh(vent, frame, group, [x, 0.21, side * 0.394]);
     }
-  });
-  link(group, joints[3], [0.83, -0.05, 0], mint, 0.06);
-  link(group, joints[3], [1.32, -0.05, 0], mint, 0.06);
-  link(group, [0.83, -0.05, 0], [0.97, -0.2, 0], mint, 0.055);
-  link(group, [1.32, -0.05, 0], [1.18, -0.2, 0], mint, 0.055);
-  mesh(
-    new THREE.OctahedronGeometry(0.16),
-    material(copper),
+    for (const x of [-0.88, 0.84]) {
+      mesh(hip, frame, group, [x, 0.18, side * 0.42]);
+      mesh(thigh, shell, group, [x, 0.18, side * 0.53]);
+      mesh(hipCover, metal, group, [x, 0.18, side * 0.646]);
+      mesh(jointCap, fastener, group, [x, 0.18, side * 0.677]);
+      mesh(knee, metal, group, [x - 0.3, -0.36, side * 0.53]);
+      mesh(shin, frame, group, [x - 0.3, -0.36, side * 0.53]);
+      mesh(foot, rubber, group, [x + 0.03, -1.03, side * 0.53]);
+    }
+  }
+
+  const plinth = mesh(
+    new THREE.CylinderGeometry(1.53, 1.58, 0.11, 64),
+    frame,
     group,
-    [1.07, -0.4, 0],
+    [0, -1.17, 0],
   );
-  group.rotation.y = -0.25;
+  plinth.scale.z = 0.61;
+  const trim = ring(group, 1.48, 0.013, mint, [Math.PI / 2, 0, 0]);
+  trim.position.y = -1.107;
+  trim.scale.y = 0.61;
+  group.scale.setScalar(1.16);
+  group.position.y = 0.22;
+  group.rotation.y = -0.32;
   return group;
 }
 
