@@ -1,5 +1,7 @@
 import * as THREE from "./vendor/three.module.min.js";
 
+import { projectGo2 } from "./go2.js";
+import { stait } from "./watch-model.js";
 const mint = 0xb8f0d4;
 const copper = 0xedac77;
 const TAU = Math.PI * 2;
@@ -292,7 +294,7 @@ function triage() {
   ring(group, 1.05, 0.008, 0x618d76, [Math.PI / 2, 0, 0]).position.y = -1;
   return group;
 }
-function robotics() {
+export function robotics() {
   const group = new THREE.Group();
   const shell = material(0x8fb8a6, { metalness: 0.6 });
   const frame = material(0x294038, { roughness: 0.52 });
@@ -421,7 +423,7 @@ function robotics() {
   return group;
 }
 
-const builders = { core, gradpath, bvi, dogbridge, triage, robotics };
+const builders = { core, gradpath, bvi, dogbridge, triage, stait, robotics: () => projectGo2() ?? robotics() };
 function release(group) {
   const geometries = new Set(),
     materials = new Set();
@@ -434,7 +436,7 @@ function release(group) {
       ).forEach((m) => materials.add(m));
   });
   geometries.forEach((g) => g.dispose());
-  materials.forEach((m) => m.dispose());
+  materials.forEach((m) => {m.map?.dispose();m.dispose()});
 }
 
 export function createScene(element, name = "core", paused = false) {
@@ -534,7 +536,7 @@ export function createScene(element, name = "core", paused = false) {
     const easing = paused ? 1 : 0.12;
     yaw += (targetYaw - yaw) * easing;
     pitch += (targetPitch - pitch) * easing;
-    pivot.rotation.set(pitch, yaw + rotation, 0);
+    pivot.rotation.set(pitch, yaw + (name === "stait" ? 0.32 * Math.sin(rotation * 5) : rotation), 0);
     if (!paused) pivot.position.y = Math.sin(time * 0.0005) * 0.045;
     render();
     if (
@@ -680,6 +682,7 @@ export function createScene(element, name = "core", paused = false) {
       if (!builders[value]) return;
       pivot.remove(model);
       release(model);
+      name = value;
       model = builders[value]();
       pivot.add(model);
       reset();
