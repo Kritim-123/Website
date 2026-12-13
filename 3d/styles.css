@@ -461,7 +461,7 @@ em {
 }
 .mission-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   margin-top: 46px;
   border: 1px solid var(--line);
   border-bottom: 0;
@@ -1368,7 +1368,7 @@ dialog .text-link {
     font-size: 12px;
   }
   .mission-tabs {
-    grid-template-columns: repeat(5, minmax(145px, 1fr));
+    grid-template-columns: repeat(6, minmax(145px, 1fr));
     overflow-x: auto;
   }
   .mission-panel {
@@ -1576,7 +1576,7 @@ dialog .text-link {
   }
   .mission-tabs {
     margin-top: 30px;
-    grid-template-columns: repeat(5, 140px);
+    grid-template-columns: repeat(6, 140px);
   }
   .mission-tabs button {
     min-height: 54px;

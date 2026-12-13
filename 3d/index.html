@@ -6,13 +6,18 @@
     <meta name="theme-color" content="#080c10" />
     <meta
       name="description"
-      content="Enter Raged Lab in 3D. Explore Kritim Bastola's work in research, robotics, AI, accessibility, and GradPath."
+      content="Enter Raged Lab in 3D. Explore Kritim Bastola's work in robotics, wearable hardware, AI, accessibility, and research."
     />
     <link rel="canonical" href="https://kritimbastola.com/" />
     <link rel="icon" href="/3d/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/3d/styles.css" />
-    <script src="/3d/app.js?v=missions-1" type="module"></script>
-    <title>Raged Lab — A new dimension</title>
+    <link rel="stylesheet" href="/3d/jump.css" />
+    <link rel="stylesheet" href="/3d/studio.css" />
+    <script src="/3d/vendor/gsap.min.js" defer></script>
+    <script src="/3d/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="/3d/jump.js" defer></script>
+    <script src="/3d/app.js?v=go2-stait-1" type="module"></script>
+    <title>Kritim Bastola · Raged Lab</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -22,13 +27,14 @@
         ><span class="brand-symbol" aria-hidden="true">✳</span> RAGED<span
           class="brand-light"
           >LAB</span
-        ><span class="edition">3D</span></a
+        ></a
       >
       <nav class="nav" id="navigation" aria-label="Main navigation">
-        <a href="#missions">Missions</a><a href="#research">Research</a
+        <a href="#missions">Missions</a><a href="#workshop">Workshop</a><a href="#research">Research</a
         ><a href="#about">Trajectory</a><a href="#observatory">Observatory</a
         ><a href="#contact">Contact</a>
       </nav>
+      <button class="fx-toggle" aria-controls="effects" aria-expanded="false" id="fx-open"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5h6m4 0h8M1 15h10m4 0h4"/><circle cx="9" cy="5" r="2.2"/><circle cx="13" cy="15" r="2.2"/></svg> Effects</button>
       <button
         class="menu-toggle"
         aria-controls="navigation"
@@ -38,84 +44,52 @@
         Menu <span aria-hidden="true">+</span>
       </button>
     </header>
+    <aside id="effects" hidden data-lenis-prevent aria-label="Visual effects">
+      <div class="studio-row"><h2>Visual effects</h2><button class="plain" id="close-fx" aria-label="Close effects">×</button></div>
+      <p>Choose which effects to show. This browser remembers your settings.</p>
+      <div id="switches"></div>
+      <p id="gpu-status" class="engine"></p>
+      <div class="studio-row"><button id="all-fx" class="minor">All on</button><button id="still-fx" class="minor">Minimal</button><a href="/original/3d/" target="_blank" rel="noopener" class="minor">View original</a></div>
+      <button id="copy-fx" class="button primary">Copy selection</button><span id="fx-report" role="status"></span>
+    </aside>
     <main id="main">
       <section
         class="hero section-shell"
         id="home"
         aria-labelledby="hero-title"
       >
+        <canvas id="space" aria-hidden="true"></canvas>
         <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="status-dot"></span> Independent curiosity. Connected
-            systems.
-          </p>
-          <h1 id="hero-title">Turning signals<br />into <em>systems.</em></h1>
-          <p class="hero-intro">
-            I’m Kritim Bastola. Researcher, builder, and explorer of the space
-            between intelligence and the physical world.
-          </p>
+          <p class="eyebrow"><span class="spark"></span> Robotics &amp; machine learning</p>
+          <h1 id="hero-title">Kritim<br><em>Bastola</em><b>.</b></h1>
+          <p class="hero-intro">I build systems that help robots see, make decisions, and move through the world.</p>
           <div class="actions">
-            <a class="button primary" href="#missions"
-              >Explore the lab <span aria-hidden="true">↗</span></a
-            ><a class="text-link" href="#about"
-              >Meet the builder <span aria-hidden="true">→</span></a
-            >
+            <a class="button primary" href="#missions">Explore projects</a>
+            <a class="text-link" href="/Kritim_Bastola_Resume.pdf" download>Download résumé</a>
           </div>
-          <div class="hero-note">
-            <span class="tiny-cross" aria-hidden="true">+</span
-            ><span
-              >M.S. Computer Science · University of New Mexico<br />Robotics /
-              AI / Accessibility / Research</span
-            >
-          </div>
+          <p class="location">M.S. Computer Science &nbsp;·&nbsp; University of New Mexico</p>
         </div>
         <div class="hero-visual">
-          <div
-            class="scene-surface hero-scene"
-            id="hero-scene"
-            role="img"
-            aria-label="Interactive 3D orbital instrument representing signals becoming systems"
-          >
-            <div class="orb-fallback" aria-hidden="true">
-              <i></i><i></i><i></i><b></b>
-            </div>
+          <div class="scene-surface hero-scene" id="hero-scene" role="img" aria-label="Interactive quadruped concept. Drag to rotate or use the arrow keys.">
+            <div class="orb-fallback" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
           </div>
-          <div class="scene-label label-top">
-            <span class="status-dot"></span> SIGNAL CORE
-            <span class="fine-text">/ 001</span>
+          <div class="hero-tabs" role="group" aria-label="Explore the hero model">
+            <button data-view="body" aria-pressed="true">Robot</button>
+            <button data-view="scan" aria-pressed="false">X-ray</button>
+            <button data-view="brain" aria-pressed="false">Neural</button>
           </div>
-          <div class="scene-label label-bottom">
-            <span aria-hidden="true">⤧</span>
-            <span class="scene-hint">Drag to rotate · scroll to explore</span>
-          </div>
-          <div class="scene-controls">
-            <button
-              class="icon-button"
-              id="reset-scene"
-              aria-label="Reset 3D view"
-              title="Reset 3D view"
-            >
-              ↺</button
-            ><button
-              class="motion-button"
-              id="motion-toggle"
-              aria-pressed="false"
-            >
-              Pause motion <span aria-hidden="true">Ⅱ</span>
-            </button>
-          </div>
+          <div class="model-id"><i></i><span id="object-label">Unitree Go2</span></div>
+          <div class="scene-label label-bottom"><span class="scene-hint">Drag to orbit</span></div>
         </div>
         <div class="hero-footer">
-          <a href="#missions" class="scroll-prompt"
-            ><span aria-hidden="true">↓</span> Scroll to discover</a
-          >
-          <p>
-            <span>01 / SENSE</span><span>02 / REASON</span><span>03 / ACT</span>
-          </p>
-          <span class="fine-text">A FIELD GUIDE IN THREE DIMENSIONS</span>
+          <a href="#robotics-showcase" class="scroll-prompt"><span class="mouse" aria-hidden="true"></span>Try the jump experiment</a>
+          <div class="scene-controls">
+            <button class="motion-button" id="replay">Replay intro</button>
+            <button class="motion-button" id="reset-scene">Reset view</button>
+            <button class="motion-button" id="motion-toggle" aria-pressed="false">Pause motion</button>
+          </div>
         </div>
       </section>
-
       <section
         class="section-shell missions"
         id="missions"
@@ -125,11 +99,10 @@
           <p class="eyebrow"><span>01</span> / Mission control</p>
           <div class="heading-row">
             <h2 id="missions-title">
-              Different signals.<br /><em>Shared curiosity.</em>
+              Selected <em>projects.</em>
             </h2>
             <p>
-              From a tactile interface to a research connection. Select a
-              mission to explore the system behind it.
+              Explore the models, experiments, and code behind my work.
             </p>
           </div>
         </div>
@@ -142,6 +115,16 @@
             data-mission="robotics"
           >
             Robotics
+          </button>
+          <button
+            role="tab"
+            id="tab-stait"
+            aria-controls="mission-panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-mission="stait"
+          >
+            Stait Watch
           </button>
           <button
             role="tab"
@@ -204,7 +187,7 @@
               </div>
             </div>
             <span class="model-caption"
-              >Concept visualization <span>Drag to rotate ↔</span></span
+              ><span id="model-kind">Concept visualization</span> <span>Drag to rotate ↔</span></span
             >
           </div>
           <div class="mission-copy">
@@ -234,9 +217,9 @@
               <a
                 class="button primary"
                 href="#robotics-showcase"
-                >Explore the robotics research <span aria-hidden="true">↗</span></a
+                >Explore the robotics research </a
               ><a class="text-link" href="#contact"
-                >Discuss the project <span aria-hidden="true">↗</span></a
+                >Discuss the project </a
               >
             </div>
           </div>
@@ -284,7 +267,31 @@
                 The V5 repair corrected how the guard handles thin bars and
                 retained the learned model without retraining.
               </p>
-              <h5>System architecture</h5>
+              <div id="kb-jump" class="fx-jump">
+  <section class="rglab" aria-label="Go2 landing check concept">
+    <header>
+      <div class="jump-edition">GO2 &nbsp; / &nbsp; MUJOCO SIMULATION</div>
+      <div class="split">
+        <h2>Would you let it jump?</h2>
+        <button type="button" class="cam cursor-interaction" aria-pressed="false">Top view</button>
+      </div>
+    </header>
+    <div class="stage">
+      <canvas role="img" aria-label="A 3D illustration of a quadruped, its proposed jump and two low bars spaced 1.8 metres apart. Drag to orbit."></canvas>
+      <div class="footnote">Illustrative motion</div>
+      <div class="hint">Drag to orbit</div>
+    </div>
+    <div class="controls">
+      <div class="choices" role="group" aria-label="Landing clearance model">
+        <button type="button" data-mode="0" class="cursor-interaction" aria-pressed="true">Original</button>
+        <button type="button" data-mode="1" class="cursor-interaction" aria-pressed="false">Revised</button>
+      </div>
+      <div class="reading" aria-live="polite"><span class="outcome"></span><span class="gap"></span></div>
+    </div>
+    <div class="explain"></div>
+  </section>
+</div>
+<h5>System architecture</h5>
               <ol class="robotics-flow">
                 <li>
                   <details name="safe-control-flow" open>
@@ -351,11 +358,11 @@
                 <a
                   class="button primary"
                   href="https://github.com/Kritim-123/Safe_robotics_control/blob/master/docs/agents/v5_close_validation.md"
-                  >Read the V5 validation report <span aria-hidden="true">↗</span></a
+                  >Read the V5 validation report </a
                 ><a
                   class="text-link"
                   href="https://github.com/Kritim-123/Safe_robotics_control"
-                  >View Safe Control source <span aria-hidden="true">↗</span></a
+                  >View Safe Control source </a
                 >
               </div>
             </article>
@@ -429,29 +436,42 @@
                 <a
                   class="button primary"
                   href="https://github.com/Kritim-123/Spiking-Neural-Network"
-                  >View CNN + SNN source <span aria-hidden="true">↗</span></a
+                  >View CNN + SNN source </a
                 ><a
                   class="text-link"
                   href="https://github.com/Kritim-123/Spiking-Neural-Network/blob/master/go2_dual_view/policy_viewer.py"
-                  >Inspect the policy viewer <span aria-hidden="true">↗</span></a
+                  >Inspect the policy viewer </a
                 >
               </div>
             </article>
           </section>
         </div>
         <p class="section-footnote">
-          Five projects in one continuous loop: sense the world, reason about
-          it, respond meaningfully.
+          <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2" target="_blank" rel="noopener noreferrer">Go2 model from MuJoCo Menagerie</a> · Adapted from Unitree Robotics. The jump illustration shows simulation results.
         </p>
         <noscript
           ><p class="notice">
             Interactive models and mission switching require JavaScript.
             Earlier projects are available in the
-            <a href="/classic/missions/">classic mission archive</a>.
+            <a href="https://kritimbastola.com/classic/missions/">classic mission archive</a>.
           </p></noscript
         >
       </section>
 
+      <section id="workshop" class="section-shell feature" aria-labelledby="watch-name">
+        <div class="feature-text">
+          <p class="eyebrow">Workshop &nbsp; / &nbsp; Wearables</p>
+          <h2 id="watch-name">Inside the<br><em>Stait Watch.</em></h2>
+          <p>Explore the layers of my smartwatch build, from the display to the printed back cover.</p>
+          <div class="layer-range"><label for="layers">Assembly</label><input type="range" id="layers" min="0" max="100" value="68"><output for="layers" id="layer-val">68%</output></div>
+          <div class="studio-row watch-buttons"><button class="minor" id="separate">Assemble</button><button class="minor" id="drop">Drop parts</button><button class="minor" id="glb">Export GLB</button></div>
+          <div id="physics" role="status">Concept model · Illustrative physics</div>
+        </div>
+        <div class="artifact" id="watch-box">
+          <div class="stage3d" id="watch" role="img" aria-label="Rotatable smartwatch assembly with display, housing, circuit board, battery and rear cover"></div>
+          <div class="part-list"><span>Display</span><span>Housing</span><span>Board</span><span>Battery</span><span>Back</span></div>
+        </div>
+      </section>
       <section
         class="section-shell research"
         id="research"
@@ -497,7 +517,7 @@
               href="https://doi.org/10.3390/ijerph23080984"
               target="_blank"
               rel="noopener noreferrer"
-              >Read the published paper <span aria-hidden="true">↗</span></a
+              >Read the published paper </a
             >
           </div>
         </article>
@@ -578,15 +598,23 @@
             </p>
             <div class="actions">
               <a class="button" href="/Kritim_Bastola_Resume.pdf" download
-                >Download résumé <span aria-hidden="true">↓</span></a
+                >Download résumé </a
               ><a
                 class="text-link"
                 href="https://orcid.org/0009-0006-8295-1847"
                 target="_blank"
                 rel="noopener noreferrer"
-                >ORCID ↗</a
+                >ORCID</a
               >
             </div>
+          </div>
+        </div>
+        <div id="journey" class="feature">
+          <div class="artifact"><div id="earth" class="stage3d" role="img" aria-label="A globe tracing the route between Nepal and New Mexico"></div></div>
+          <div class="feature-text">
+            <p class="eyebrow">My journey</p><h2>Nepal to<br><em>New Mexico.</em></h2>
+            <p>My path from Nepal to the University of New Mexico took me from architecture into computer science and robotics.</p>
+            <div class="studio-row route"><button class="minor" data-stop="nepal">Nepal</button><button class="minor" data-stop="route" aria-pressed="true">Full route</button><button class="minor" data-stop="unm">Albuquerque</button></div>
           </div>
         </div>
         <ol class="trajectory">
@@ -700,7 +728,7 @@
         </p>
         <div class="contact-actions">
           <a class="button primary" href="mailto:kbastola1@unm.edu"
-            >kbastola1@unm.edu <span aria-hidden="true">↗</span></a
+            >kbastola1@unm.edu </a
           ><button class="copy-email" id="copy-email">Copy email</button
           ><span class="sr-only" id="copy-status" role="status"></span>
         </div>
@@ -709,17 +737,17 @@
             href="https://github.com/Kritim-123"
             target="_blank"
             rel="noopener noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           ><a
             href="https://www.linkedin.com/in/kritim-bastola-488563202/"
             target="_blank"
             rel="noopener noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           ><a
             href="https://orcid.org/0009-0006-8295-1847"
             target="_blank"
             rel="noopener noreferrer"
-            >ORCID ↗</a
+            >ORCID</a
           >
         </div>
       </section>
@@ -763,9 +791,8 @@
         adjustable distance thresholds, and carefully planned formal evaluation
         with BVI participants.
       </p>
-      <a class="text-link" href="/classic/missions/bvi-indoor-navigation-belt/"
-        >Read the original case study ↗</a
+      <a class="text-link" href="https://kritimbastola.com/classic/missions/bvi-indoor-navigation-belt/"
+        >Read the original case study</a
       >
     </dialog>
-  </body>
-</html>
+  </body></html>

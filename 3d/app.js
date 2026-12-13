@@ -1,3 +1,5 @@
+import { loadGo2 } from "./go2.js";
+import { studio, launch } from "./studio.js";
 import { initRoboticsShowcase } from "./robotics.js";
 
 const missions = {
@@ -16,6 +18,23 @@ const missions = {
     actions: [
       { label: "Explore the robotics research", url: "#robotics-showcase" },
       { label: "Discuss the project", url: "#contact" },
+    ],
+  },
+  stait: {
+    title: "Stait Watch",
+    category: "Wearables / Embedded systems",
+    status: "Prototype",
+    model: "Stait Watch assembly",
+    description:
+      "I built a smartwatch with an ESP32-S3 touchscreen and SantoCovato’s Stait Watch firmware.",
+    features: [
+      "My 3D-printed case has a removable back so I can reach the battery and charging board.",
+      "I prototyped a SwiftUI app to sync the watch with my iPhone over Bluetooth Low Energy.",
+    ],
+    tags: ["ESP32-S3", "Bluetooth LE", "SwiftUI", "3D printing"],
+    actions: [
+      { label: "Explore the assembly", url: "#workshop" },
+      { label: "Original firmware", url: "https://github.com/SantoCovato/Stait-Watch" },
     ],
   },
   gradpath: {
@@ -113,6 +132,15 @@ try {
 }
 let paused = reducedMotion.matches || storedMotion === "paused";
 let heroScene, projectScene;
+let usingGo2 = false;
+function updateModelCaption(){
+  const real = currentMission === "robotics" && usingGo2;
+  $("#project-scene").dataset.project = currentMission;
+  $("#missions .section-footnote").hidden = currentMission !== "robotics";
+  $("#model-kind").textContent = real ? "MuJoCo model" : "Concept visualization";
+  const interactive = !$("#project-scene").classList.contains("scene-unavailable");
+  $("#project-scene").setAttribute("aria-label", (real ? "Unitree Go2 from MuJoCo Menagerie" : missions[currentMission].model) + (interactive ? ". Drag to rotate or use the arrow keys." : ". Static view."));
+}
 const dialog = $("#mission-dialog");
 let dialogTrigger;
 
@@ -149,10 +177,7 @@ function chooseMission(id, focus = false) {
   for (const field of ["title", "category", "status", "description"])
     $(`#mission-${field}`).textContent = mission[field];
   $("#model-name").textContent = mission.model;
-  $("#project-scene").setAttribute(
-    "aria-label",
-    `Interactive 3D concept visualization: ${mission.model}`,
-  );
+  updateModelCaption();
   $("#mission-features").replaceChildren(
     ...mission.features.map((feature) => {
       const li = document.createElement("li");
@@ -175,7 +200,7 @@ function chooseMission(id, focus = false) {
       const arrow = document.createElement("span");
       arrow.setAttribute("aria-hidden", "true");
       arrow.textContent = action.dialog ? "+" : "↗";
-      element.append(arrow);
+      if(action.dialog) element.append(arrow);
       if (action.dialog) {
         element.type = "button";
         element.addEventListener("click", openDetails);
@@ -190,6 +215,7 @@ function chooseMission(id, focus = false) {
     }),
   );
   projectScene?.setModel(id);
+  requestAnimationFrame(()=>window.ScrollTrigger?.refresh());
 }
 tabs.forEach((tab, index) => {
   tab.addEventListener("click", () => chooseMission(tab.dataset.mission));
@@ -246,7 +272,7 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".header")) closeMenu();
 });
-matchMedia("(min-width: 651px)").addEventListener("change", (event) => {
+matchMedia("(min-width: 781px)").addEventListener("change", (event) => {
   if (event.matches) closeMenu();
 });
 
@@ -262,6 +288,7 @@ function applyMotion() {
   icon.setAttribute("aria-hidden", "true");
   icon.textContent = paused ? "▶" : "Ⅱ";
   motionButton.append(icon);
+  studio.pause(paused);
   heroScene?.setPaused(paused);
   projectScene?.setPaused(paused);
   if (paused)
@@ -293,16 +320,22 @@ openRoboticsFromHash();
 function fallback(surface) {
   surface.classList.add("scene-unavailable");
   surface.classList.remove("webgl-ready");
-  if (surface.id === "hero-scene")
-    $(".scene-hint").textContent = "Static view · explore the lab below";
-  else $(".model-caption").lastElementChild.textContent = "Static view";
+  if (surface.id === "hero-scene") {document.body.classList.add("no-hero");window.dispatchEvent(new Event("fxchange")); $(".scene-hint").textContent = "Static view";}
+  else { $(".model-caption").lastElementChild.textContent = "Static view"; updateModelCaption(); }
 }
-import("./scene.js?v=go2-1")
-  .then(({ createScene }) => {
+import("./scene.js?v=go2-stait-1")
+  .then(async ({ createScene }) => {
+    usingGo2 = await loadGo2();
+    updateModelCaption();
+    if (usingGo2) {
+      $("#hero-scene").dataset.unitree = "true";
+      $("#hero-scene").setAttribute("aria-label","Unitree Go2 model from MuJoCo Menagerie. Drag to rotate or use the arrow keys.");
+      $("#object-label").textContent = "Unitree Go2 · MuJoCo";
+    }
     try {
-      heroScene = createScene($("#hero-scene"), "core", paused);
-    } catch {
-      fallback($("#hero-scene"));
+      heroScene = launch($("#hero-scene"), paused);
+    } catch (err) {
+      console.warn("Static view active"); fallback($("#hero-scene"));
     }
     try {
       projectScene = createScene($("#project-scene"), currentMission, paused);
@@ -310,16 +343,16 @@ import("./scene.js?v=go2-1")
       fallback($("#project-scene"));
     }
     if (!heroScene && !projectScene) {
-      motionButton.disabled = true;
-      motionButton.textContent = "Static view";
+
+      
       $("#reset-scene").hidden = true;
     }
   })
   .catch(() => {
     fallback($("#hero-scene"));
     fallback($("#project-scene"));
-    motionButton.disabled = true;
-    motionButton.textContent = "Static view";
+
+    
     $("#reset-scene").hidden = true;
   });
 document.addEventListener("scene-unavailable", (event) =>
