@@ -12,11 +12,11 @@
     <link rel="icon" href="/3d/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/3d/styles.css" />
     <link rel="stylesheet" href="/3d/jump.css" />
-    <link rel="stylesheet" href="/3d/studio.css" />
+    <link rel="stylesheet" href="/3d/studio.css?v=watch-card-1" />
     <script src="/3d/vendor/gsap.min.js" defer></script>
     <script src="/3d/vendor/ScrollTrigger.min.js" defer></script>
     <script src="/3d/jump.js" defer></script>
-    <script src="/3d/app.js?v=go2-stait-1" type="module"></script>
+    <script src="/3d/app.js?v=watch-card-1" type="module"></script>
     <title>Kritim Bastola · Raged Lab</title>
   </head>
   <body>
@@ -30,7 +30,7 @@
         ></a
       >
       <nav class="nav" id="navigation" aria-label="Main navigation">
-        <a href="#missions">Missions</a><a href="#workshop">Workshop</a><a href="#research">Research</a
+        <a href="#missions">Missions</a><a href="#research">Research</a
         ><a href="#about">Trajectory</a><a href="#observatory">Observatory</a
         ><a href="#contact">Contact</a>
       </nav>
@@ -175,7 +175,11 @@
           tabindex="0"
         >
           <div class="mission-visual">
-            <span class="model-corner" id="model-name">Unitree Go2 quadruped</span>
+            <div class="model-corner">
+              <span id="model-name">Unitree Go2 quadruped</span>
+              <button type="button" class="minor" id="watch-toggle" hidden
+                      aria-controls="watch-assembly" aria-expanded="false">Explore assembly</button>
+            </div>
             <div
               class="scene-surface project-scene"
               id="project-scene"
@@ -189,6 +193,23 @@
             <span class="model-caption"
               ><span id="model-kind">Concept visualization</span> <span>Drag to rotate ↔</span></span
             >
+            <div id="watch-assembly" hidden>
+              <div id="watch-box">
+                <div class="stage3d" id="watch" role="img"
+                     aria-label="Rotatable smartwatch assembly with display, housing, circuit board, battery and rear cover"></div>
+              </div>
+              <div class="layer-range">
+                <label for="layers">Separation</label>
+                <input type="range" id="layers" min="0" max="100" value="68">
+                <output for="layers" id="layer-val">68%</output>
+              </div>
+              <div class="studio-row watch-buttons">
+                <button class="minor" id="separate">Assemble</button>
+                <button class="minor" id="drop">Drop parts</button>
+                <button class="minor" id="glb">Export GLB</button>
+              </div>
+              <div id="physics" role="status">Concept model · Illustrative physics</div>
+            </div>
           </div>
           <div class="mission-copy">
             <p class="eyebrow" id="mission-category">
@@ -458,20 +479,6 @@
         >
       </section>
 
-      <section id="workshop" class="section-shell feature" aria-labelledby="watch-name">
-        <div class="feature-text">
-          <p class="eyebrow">Workshop &nbsp; / &nbsp; Wearables</p>
-          <h2 id="watch-name">Inside the<br><em>Stait Watch.</em></h2>
-          <p>Explore the layers of my smartwatch build, from the display to the printed back cover.</p>
-          <div class="layer-range"><label for="layers">Assembly</label><input type="range" id="layers" min="0" max="100" value="68"><output for="layers" id="layer-val">68%</output></div>
-          <div class="studio-row watch-buttons"><button class="minor" id="separate">Assemble</button><button class="minor" id="drop">Drop parts</button><button class="minor" id="glb">Export GLB</button></div>
-          <div id="physics" role="status">Concept model · Illustrative physics</div>
-        </div>
-        <div class="artifact" id="watch-box">
-          <div class="stage3d" id="watch" role="img" aria-label="Rotatable smartwatch assembly with display, housing, circuit board, battery and rear cover"></div>
-          <div class="part-list"><span>Display</span><span>Housing</span><span>Board</span><span>Battery</span><span>Back</span></div>
-        </div>
-      </section>
       <section
         class="section-shell research"
         id="research"
