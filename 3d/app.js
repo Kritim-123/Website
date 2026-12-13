@@ -24,7 +24,7 @@ const missions = {
     title: "Stait Watch",
     category: "Wearables / Embedded systems",
     status: "Prototype",
-    model: "Stait Watch assembly",
+    model: "Stait Watch",
     description:
       "I built a smartwatch with an ESP32-S3 touchscreen and SantoCovato’s Stait Watch firmware.",
     features: [
@@ -33,7 +33,6 @@ const missions = {
     ],
     tags: ["ESP32-S3", "Bluetooth LE", "SwiftUI", "3D printing"],
     actions: [
-      { label: "Explore the assembly", url: "#workshop" },
       { label: "Original firmware", url: "https://github.com/SantoCovato/Stait-Watch" },
     ],
   },
@@ -123,6 +122,24 @@ let currentMission = tabs[0].dataset.mission;
 const roboticsShowcase = $("#robotics-showcase");
 roboticsShowcase.hidden = currentMission !== "robotics";
 initRoboticsShowcase(roboticsShowcase);
+const watchToggle = $("#watch-toggle");
+const watchAssembly = $("#watch-assembly");
+function showAssembly(requested) {
+  const available = currentMission === "stait" && !document.body.classList.contains("hide-watch");
+  const open = available && requested;
+  watchToggle.hidden = !available;
+  watchToggle.setAttribute("aria-expanded", String(open));
+  watchToggle.textContent = open ? "Full watch" : "Explore assembly";
+  watchAssembly.hidden = !open;
+  $("#project-scene").hidden = open;
+  $(".model-caption").hidden = open;
+  $("#model-name").textContent = open ? "Watch layers" : missions[currentMission].model;
+}
+watchToggle.addEventListener("click", () => {
+  showAssembly(watchAssembly.hidden);
+  window.ScrollTrigger?.refresh();
+});
+window.addEventListener("fxchange", () => showAssembly(!watchAssembly.hidden));
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let storedMotion = null;
 try {
@@ -176,7 +193,7 @@ function chooseMission(id, focus = false) {
   $("#mission-panel").setAttribute("aria-labelledby", `tab-${id}`);
   for (const field of ["title", "category", "status", "description"])
     $(`#mission-${field}`).textContent = mission[field];
-  $("#model-name").textContent = mission.model;
+  showAssembly(false);
   updateModelCaption();
   $("#mission-features").replaceChildren(
     ...mission.features.map((feature) => {
@@ -237,13 +254,19 @@ tabs.forEach((tab, index) => {
   });
 });
 
-function openRoboticsFromHash() {
-  if (location.hash !== "#robotics-showcase" || currentMission === "robotics")
-    return;
-  chooseMission("robotics");
-  roboticsShowcase.scrollIntoView();
+function openProjectFromHash() {
+  if (location.hash === "#workshop") {
+    // Keep old assembly bookmarks useful without leaving a stale project hash.
+    history.replaceState(history.state, "", "#missions");
+    chooseMission("stait");
+    showAssembly(true);
+    $(".mission-tabs").scrollIntoView({block: "center"});
+  } else if (location.hash === "#robotics-showcase" && currentMission !== "robotics") {
+    chooseMission("robotics");
+    roboticsShowcase.scrollIntoView();
+  }
 }
-addEventListener("hashchange", openRoboticsFromHash);
+addEventListener("hashchange", openProjectFromHash);
 
 const menu = $(".menu-toggle");
 const navigation = $("#navigation");
@@ -315,7 +338,7 @@ $("#reset-scene").addEventListener("click", () => {
   projectScene?.reset();
 });
 applyMotion();
-openRoboticsFromHash();
+openProjectFromHash();
 
 function fallback(surface) {
   surface.classList.add("scene-unavailable");
